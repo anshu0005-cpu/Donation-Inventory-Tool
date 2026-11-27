@@ -280,13 +280,24 @@
 let sessionToken = '';
 let currentReportRows = [];
 
-function serverRequest(action, data) {
-  return new Promise((resolve, reject) => {
-    google.script.run
-      .withSuccessHandler(resolve)
-      .withFailureHandler(reject)
-      .handleRequest({ action:action, token:sessionToken, data:data || {} });
+async function serverRequest(action, data) {
+  const response = await fetch('/.netlify/functions/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: action,
+      token: sessionToken,
+      data: data || {}
+    })
   });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.ok) {
+    throw new Error(result.error || 'Server request failed');
+  }
+
+  return result;
 }
 
 function getPayload(result) {
