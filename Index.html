@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:Inter,sans-serif; background:#f5f7f2; color:#26382e; }
+    .hidden { display:none!important; }
+    .login-wrap { min-height:100vh; display:grid; place-items:center; padding:20px; }
+    .login-card { background:white; width:100%; max-width:410px; padding:36px; border-radius:20px; box-shadow:0 10px 40px #1b6b4512; }
+    .logo { background:#1b6b45; color:white; width:48px; height:48px; display:grid; place-items:center; border-radius:14px; font-size:24px; }
+    h1 { font-size:25px; margin-bottom:7px; }
+    .muted { color:#849087; font-size:13px; }
+    label { display:block; font-size:13px; font-weight:600; margin:18px 0 7px; }
+    input, select, textarea { width:100%; padding:12px; border:1px solid #dce5dc; border-radius:9px; font:inherit; outline:none; background:white; }
+    input:focus, select:focus, textarea:focus { border-color:#1b6b45; }
+    textarea { min-height:80px; resize:vertical; }
+    button { border:0; background:#1b6b45; color:white; padding:12px 17px; border-radius:9px; font-weight:600; cursor:pointer; margin:4px 3px 4px 0; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .login-btn { width:100%; margin-top:23px; }
+    #message { color:#b33b32; font-size:13px; margin-top:14px; }
+    .layout { min-height:100vh; display:flex; }
+    aside { width:235px; background:white; border-right:1px solid #e8eee7; padding:24px 15px; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; padding:0 9px 30px; }
+    .nav-label { color:#9aa69d; font-size:11px; font-weight:700; padding:12px 10px; text-transform:uppercase; }
+    .nav-item { display:block; width:100%; text-align:left; background:transparent; color:#607066; margin:4px 0; font-size:13px; }
+    .nav-item.active,.nav-item:hover { background:#eaf4ed; color:#1b6b45; }
+    main { flex:1; min-width:0; padding:30px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:28px; }
+    .topbar h1 { margin:0; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(130px,1fr)); gap:16px; }
+    .stat,.panel { background:white; padding:22px; border-radius:15px; border:1px solid #e9eee8; }
+    .stat p { color:#849087; font-size:13px; margin:0 0 13px; }
+    .stat strong { font-size:24px; }
+    .panel { margin-top:20px; overflow-x:auto; }
+    .panel h2 { font-size:17px; margin-top:0; }
+    .loading { color:#849087; font-size:14px; }
+    .error { color:#b33b32; }
+    table { width:100%; border-collapse:collapse; margin-top:15px; min-width:600px; }
+    th,td { padding:12px; border-bottom:1px solid #e8eee7; text-align:left; font-size:13px; }
+    th { background:#f5f7f2; color:#526258; }
+    .form-box { background:#f8faf7; padding:18px; border-radius:12px; margin:18px 0; }
+    @media(max-width:850px) { .stats { grid-template-columns:repeat(2,1fr); } aside { width:190px; } main { padding:20px; } }
+    @media(max-width:600px) {
+      .layout { display:block; }
+      aside { width:100%; padding:12px; }
+      .brand { padding-bottom:10px; }
+      .nav-label { display:none; }
+      .nav-item { width:auto; display:inline-block; }
+      main { padding:16px; }
+      .stats { grid-template-columns:1fr 1fr; gap:9px; }
+      .stat { padding:15px; }
+      .stat strong { font-size:19px; }
+      .topbar { align-items:flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">♥</div>
+    <h1>Donate & Track</h1>
+    <p class="muted">Donation and Inventory Management System</p>
+    <form id="loginForm">
+      <label>Username</label>
+      <input id="username" required placeholder="Enter admin username">
+      <label>Password</label>
+      <input id="password" type="password" required placeholder="Enter password">
+      <button class="login-btn" id="loginButton">Login to Dashboard</button>
+    </form>
+    <div id="message"></div>
+  </div>
+</section>
+
+<section id="appScreen" class="layout hidden">
+  <aside>
+    <div class="brand"><div class="logo">♥</div>Donate & Track</div>
+    <div class="nav-label">Main menu</div>
+    <button class="nav-item active" onclick="showPage('dashboardSection',this)">▦ &nbsp; Dashboard</button>
+    <button class="nav-item" onclick="showPage('donorsSection',this)">Donors</button>
+    <button class="nav-item" onclick="showPage('donationsSection',this)">♡ &nbsp; Donations</button>
+    <button class="nav-item" onclick="showPage('inventorySection',this)">▦ &nbsp; Inventory</button>
+    <button class="nav-item" onclick="showPage('distributionSection',this)">⇢ &nbsp; Distribution</button>
+    <button class="nav-item" onclick="showPage('expensesSection',this)">₹ &nbsp; Expenses</button>
+    <button class="nav-item" onclick="showPage('reportsSection',this)">Reports</button>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div id="dashboardSection">
+      <div class="topbar">
+        <div><h1>Dashboard</h1><p class="muted">Welcome to your donation management system.</p></div>
+        <button onclick="logout()">Logout</button>
+      </div>
+      <div id="dashboardMessage" class="loading">Loading dashboard...</div>
+      <div class="stats">
+        <div class="stat"><p>Total Donations</p><strong id="received">₹0</strong></div>
+        <div class="stat"><p>Total Expenses</p><strong id="spent">₹0</strong></div>
+        <div class="stat"><p>Available Balance</p><strong id="balance">₹0</strong></div>
+        <div class="stat"><p>Total Donors</p><strong id="donors">0</strong></div>
+      </div>
+      <div class="panel"><h2>Inventory Overview</h2><p id="inventoryInfo" class="loading">Loading inventory...</p></div>
+      <div class="panel"><h2>Recent Donations</h2><p id="recentInfo" class="loading">Loading donations...</p></div>
+    </div>
+
+    <!-- DONORS -->
+    <div id="donorsSection" class="hidden">
+      <div class="topbar">
+        <div><h1>Donors</h1><p class="muted">Manage your donor records.</p></div>
+        <button onclick="showDonorForm()">+ Add Donor</button>
+      </div>
+      <div class="panel"><input id="donorSearch" placeholder="Search by name, mobile or email..." oninput="loadDonors()"></div>
+      <div id="donorForm" class="panel hidden">
+        <h2 id="donorFormTitle">Add New Donor</h2>
+        <form id="newDonorForm">
+          <input type="hidden" id="donorId">
+          <label>Donor Name *</label><input id="donorName" required>
+          <label>Mobile Number *</label><input id="donorMobile" required>
+          <label>Email</label><input id="donorEmail" type="email">
+          <label>Address</label><input id="donorAddress">
+          <br><br><button type="submit">Save Donor</button>
+          <button type="button" onclick="hideDonorForm()">Cancel</button>
+        </form>
+      </div>
+      <div class="panel"><h2>All Donors</h2><div id="donorList">Loading donors...</div></div>
+    </div>
+
+    <!-- DONATIONS -->
+    <div id="donationsSection" class="hidden">
+      <div class="topbar"><div><h1>Donations</h1><p class="muted">Manage money and material donations.</p></div></div>
+      <div class="panel">
+        <h2>Donation Management</h2>
+        <button onclick="showMoneyDonations()">Money Donations</button>
+        <button onclick="showMaterialDonations()">Material Donations</button>
+      </div>
+
+      <div id="moneySection" class="panel hidden">
+        <h2>Money Donations</h2>
+        <button onclick="showMoneyForm()">+ Add Money Donation</button>
+        <input id="moneySearch" placeholder="Search donations..." oninput="loadMoneyDonations()">
+        <div id="moneyForm" class="form-box hidden">
+          <h3>Add Money Donation</h3>
+          <form id="newMoneyForm">
+            <label>Donor Name *</label><input id="moneyDonorName" required>
+            <label>Mobile Number *</label><input id="moneyDonorMobile" required>
+            <label>Email</label><input id="moneyDonorEmail" type="email">
+            <label>Address</label><input id="moneyDonorAddress">
+            <label>Amount *</label><input id="moneyAmount" type="number" min="0.01" step="0.01" required>
+            <label>Date *</label><input id="moneyDate" type="date" required>
+            <label>Payment Method *</label>
+            <select id="moneyMethod" required onchange="toggleTransactionId()">
+              <option value="">Select method</option><option>Cash</option><option>UPI</option><option>Bank Transfer</option>
+            </select>
+            <div id="transactionBox"><label>Transaction ID *</label><input id="moneyTransactionId"></div>
+            <br><br><button type="submit">Save Donation</button>
+            <button type="button" onclick="hideMoneyForm()">Cancel</button>
+          </form>
+        </div>
+        <div id="moneyList">Loading...</div>
+      </div>
+
+      <div id="materialSection" class="panel hidden">
+        <h2>Material Donations</h2>
+        <button onclick="showMaterialForm()">+ Add Material Donation</button>
+        <input id="materialSearch" placeholder="Search material donations..." oninput="loadMaterialDonations()">
+        <div id="materialForm" class="form-box hidden">
+          <h3>Add Material Donation</h3>
+          <form id="newMaterialForm">
+            <label>Donor Name *</label><input id="materialDonorName" required>
+            <label>Mobile Number *</label><input id="materialDonorMobile" required>
+            <label>Email</label><input id="materialDonorEmail" type="email">
+            <label>Address</label><input id="materialDonorAddress">
+            <label>Item Name *</label><input id="materialItem" required>
+            <label>Category *</label>
+            <select id="materialCategory" required>
+              <option value="">Select category</option><option>Food</option><option>Clothes</option><option>Books</option><option>Stationery</option><option>Medicines</option><option>Other</option>
+            </select>
+            <label>Quantity *</label><input id="materialQty" type="number" min="0.01" step="0.01" required>
+            <label>Unit *</label><input id="materialUnit" placeholder="kg, packets, pieces..." required>
+            <label>Date *</label><input id="materialDate" type="date" required>
+            <br><br><button type="submit">Save Donation</button>
+            <button type="button" onclick="hideMaterialForm()">Cancel</button>
+          </form>
+        </div>
+        <div id="materialList">Loading...</div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div id="inventorySection" class="hidden">
+      <div class="topbar"><div><h1>Inventory Management</h1><p class="muted">Track available stock and low-stock items.</p></div><button onclick="loadInventory()">Refresh</button></div>
+      <div class="panel"><h2>Current Stock</h2><input id="inventorySearch" placeholder="Search items..." oninput="loadInventory()"><div id="inventoryList">Loading inventory...</div></div>
+      <div class="panel"><h2>Low Stock Items</h2><div id="lowStockList">Loading...</div></div>
+    </div>
+
+    <!-- DISTRIBUTION -->
+    <div id="distributionSection" class="hidden">
+      <div class="topbar"><div><h1>Distribution Management</h1><p class="muted">Manage distribution to beneficiaries.</p></div></div>
+      <div class="panel">
+        <h2>Distribution Records</h2>
+        <button onclick="showDistributionForm()">+ Add Distribution</button>
+        <div id="distributionForm" class="form-box hidden">
+          <h3>New Distribution</h3>
+          <form id="newDistributionForm">
+            <label>Beneficiary Name *</label><input id="beneficiaryName" required>
+            <label>Mobile Number</label><input id="beneficiaryMobile" type="tel">
+            <label>Item Name *</label><input id="distributionItem" required>
+            <label>Quantity *</label><input id="distributionQty" type="number" min="0.01" step="0.01" required>
+            <label>Unit *</label><input id="distributionUnit" required>
+            <label>Date *</label><input id="distributionDate" type="date" required>
+            <label>Purpose *</label><textarea id="distributionPurpose" required></textarea>
+            <br><br><button type="submit">Save Distribution</button>
+            <button type="button" onclick="hideDistributionForm()">Cancel</button>
+          </form>
+        </div>
+        <input id="distributionSearch" placeholder="Search beneficiary or item..." oninput="loadDistributions()">
+        <div id="distributionList">Loading records...</div>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div id="expensesSection" class="hidden">
+      <div class="topbar"><div><h1>Expenses Management</h1><p class="muted">Track NGO expenses and purchases.</p></div></div>
+      <div class="panel"><h2>Donation Money Summary</h2><div id="expenseSummary">Loading...</div></div>
+      <div class="panel">
+        <h2>Expense Records</h2>
+        <button onclick="showExpenseForm()">+ Add Expense</button>
+        <div id="expenseForm" class="form-box hidden">
+          <h3>New Expense</h3>
+          <form id="newExpenseForm">
+            <label>Amount (₹) *</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+            <label>Expense Category *</label><input id="expenseCategory" placeholder="Food, Transport, Rent..." required>
+            <label>Description *</label><textarea id="expenseDescription" required></textarea>
+            <label>Date *</label><input id="expenseDate" type="date" required>
+            <hr><h3>Purchase Material (Optional)</h3>
+            <p class="muted">Fill all purchase fields if this expense purchased inventory.</p>
+            <label>Item Name</label><input id="purchaseItem">
+            <label>Item Category</label>
+            <select id="purchaseCategory"><option value="">Select category</option><option>Food</option><option>Clothes</option><option>Books</option><option>Stationery</option><option>Medicines</option><option>Other</option></select>
+            <label>Quantity</label><input id="purchaseQty" type="number" min="0.01" step="0.01">
+            <label>Unit</label><input id="purchaseUnit" placeholder="kg, pieces, packets...">
+            <br><br><button type="submit">Save Expense</button>
+            <button type="button" onclick="hideExpenseForm()">Cancel</button>
+          </form>
+        </div>
+        <input id="expenseSearch" placeholder="Search expenses..." oninput="loadExpenses()">
+        <div id="expenseList">Loading expenses...</div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="reportsSection" class="hidden">
+      <div class="panel">
+        <h2>Reports & Analytics</h2><p>View and download your organization reports.</p>
+        <label>Report Type</label>
+        <select id="reportType"><option value="money">Money Donations</option><option value="material">Material Donations</option><option value="distribution">Distribution</option><option value="expenses">Expenses</option><option value="donors">Donors</option><option value="inventory">Inventory</option></select>
+        <label>From Date</label><input type="date" id="reportFrom">
+        <label>To Date</label><input type="date" id="reportTo">
+        <label>Search</label><input id="reportSearch" placeholder="Search records...">
+        <br><br><button onclick="loadReport()">Generate Report</button><button onclick="exportReport()">Export CSV</button>
+        <div id="reportSummary"></div><div id="reportList"></div>
+      </div>
+      <div class="panel">
+        <h3>Period Summary</h3>
+        <select id="summaryPeriod"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
+        <button onclick="loadPeriodSummary()">Generate Summary</button>
+        <div id="periodSummaryList"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+let sessionToken = '';
+let currentReportRows = [];
+
+function serverRequest(action, data) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .handleRequest({ action:action, token:sessionToken, data:data || {} });
+  });
+}
+
+function getPayload(result) {
+  return result && result.data !== undefined ? result.data : result;
+}
+
+function getRows(result) {
+  const payload = getPayload(result);
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.items)) return payload.items;
+  if (payload && Array.isArray(payload.rows)) return payload.rows;
+  return [];
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+
+function money(value) {
+  return '₹' + Number(value || 0).toLocaleString('en-IN');
+}
+
+function showPage(sectionId, button) {
+  const ids = ['dashboardSection','donorsSection','donationsSection','inventorySection','distributionSection','expensesSection','reportsSection'];
+  ids.forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById(sectionId).classList.remove('hidden');
+
+  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+  if (button) button.classList.add('active');
+
+  if (sectionId === 'dashboardSection') loadDashboard();
+  if (sectionId === 'donorsSection') loadDonors();
+  if (sectionId === 'donationsSection') showMoneyDonations();
+  if (sectionId === 'inventorySection') loadInventory();
+  if (sectionId === 'distributionSection') loadDistributions();
+  if (sectionId === 'expensesSection') { loadExpenses(); loadExpenseSummary(); }
+  if (sectionId === 'reportsSection') { loadReport(); loadPeriodSummary(); }
+}
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const button = document.getElementById('loginButton');
+  const message = document.getElementById('message');
+  button.disabled = true;
+  button.textContent = 'Logging in...';
+  message.textContent = '';
+
+  try {
+    const result = await serverRequest('login', {
+      username:document.getElementById('username').value,
+      password:document.getElementById('password').value
+    });
+    if (!result || !result.ok) throw new Error(result?.error || 'Login failed.');
+    sessionToken = result.data.token;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    showPage('dashboardSection', document.querySelector('.nav-item'));
+  } catch(err) {
+    message.textContent = err.message || 'Login failed.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Login to Dashboard';
+  }
+});
+
+async function logout() {
+  try { await serverRequest('logout'); } catch(err) {}
+  sessionToken = '';
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('password').value = '';
+}
+
+// DASHBOARD
+async function loadDashboard() {
+  const msg = document.getElementById('dashboardMessage');
+  msg.textContent = 'Loading dashboard...';
+  msg.className = 'loading';
+  try {
+    const result = await serverRequest('getDashboard', {});
+    if (!result || !result.ok) throw new Error(result?.error || 'Could not load dashboard.');
+    const d = getPayload(result);
+    const inv = d.inventory || {};
+    const counts = d.counts || {};
+    const totals = d.money || {};
+
+    document.getElementById('received').textContent = money(totals.totalReceived);
+    document.getElementById('spent').textContent = money(totals.totalSpent);
+    document.getElementById('balance').textContent = money(totals.balance);
+    document.getElementById('donors').textContent = counts.donors || 0;
+
+    const inventoryItems = Array.isArray(inv.items) ? inv.items : [];
+    const totalItems = inv.totalItems ?? inventoryItems.length;
+    const lowCount = inv.lowStockCount ?? inv.lowCount ?? inventoryItems.filter(x => x.Low).length;
+    document.getElementById('inventoryInfo').textContent =
+      'Total stock items: ' + totalItems + ' | Low stock items: ' + lowCount;
+
+    document.getElementById('recentInfo').textContent =
+      'Money donations recorded: ' + (counts.moneyDonations || 0) +
+      ' | Material donations recorded: ' + (counts.materialDonations || 0);
+    msg.textContent = '';
+  } catch(err) {
+    msg.textContent = err.message || 'Dashboard load nahi hua.';
+    msg.className = 'error';
+  }
+}
+
+// DONORS
+function showDonorForm() {
+  document.getElementById('newDonorForm').reset();
+  document.getElementById('donorId').value = '';
+  document.getElementById('donorFormTitle').textContent = 'Add New Donor';
+  document.getElementById('donorForm').classList.remove('hidden');
+}
+function hideDonorForm() { document.getElementById('donorForm').classList.add('hidden'); }
+
+async function loadDonors() {
+  const list = document.getElementById('donorList');
+  list.textContent = 'Loading donors...';
+  try {
+    const result = await serverRequest('listDonors', {search:document.getElementById('donorSearch').value});
+    if (!result.ok) throw new Error(result.error || 'Unable to load donors.');
+    const donors = getRows(result);
+    if (!donors.length) { list.textContent = 'No donors found.'; return; }
+    list.innerHTML = `<table><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Total Money</th><th>Actions</th></tr>
+      ${donors.map(d => `<tr>
+        <td>${escapeHtml(d.Name)}</td><td>${escapeHtml(d.Mobile)}</td><td>${escapeHtml(d.Email)}</td>
+        <td>${money(d.TotalMoney)}</td>
+        <td><button onclick="editDonor('${escapeHtml(d.DonorID)}')">Edit</button>
+        <button onclick="deleteDonor('${escapeHtml(d.DonorID)}')">Delete</button></td>
+      </tr>`).join('')}</table>`;
+  } catch(err) { list.textContent = err.message; }
+}
+
+document.getElementById('newDonorForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const id = document.getElementById('donorId').value;
+  const data = {
+    name:document.getElementById('donorName').value.trim(),
+    mobile:document.getElementById('donorMobile').value.trim(),
+    email:document.getElementById('donorEmail').value.trim(),
+    address:document.getElementById('donorAddress').value.trim()
+  };
+  try {
+    const result = await serverRequest(id ? 'updateDonor' : 'addDonor', id ? {...data,id:id} : data);
+    if (!result.ok) throw new Error(result.error || 'Unable to save donor.');
+    alert(id ? 'Donor updated successfully.' : 'Donor added successfully.');
+    hideDonorForm(); loadDonors();
+  } catch(err) { alert(err.message); }
+});
+
+async function editDonor(id) {
+  try {
+    const result = await serverRequest('getDonor',{id:id});
+    if (!result.ok) throw new Error(result.error);
+    const d = getPayload(result).donor;
+    document.getElementById('donorId').value = d.DonorID;
+    document.getElementById('donorName').value = d.Name || '';
+    document.getElementById('donorMobile').value = d.Mobile || '';
+    document.getElementById('donorEmail').value = d.Email || '';
+    document.getElementById('donorAddress').value = d.Address || '';
+    document.getElementById('donorFormTitle').textContent = 'Edit Donor';
+    document.getElementById('donorForm').classList.remove('hidden');
+  } catch(err) { alert(err.message); }
+}
+
+async function deleteDonor(id) {
+  if (!confirm('Are you sure you want to delete this donor?')) return;
+  try {
+    const result = await serverRequest('deleteDonor',{id:id});
+    if (!result.ok) throw new Error(result.error);
+    alert('Donor deleted successfully.'); loadDonors();
+  } catch(err) { alert(err.message); }
+}
+
+// DONATIONS
+function showMoneyDonations() {
+  document.getElementById('moneySection').classList.remove('hidden');
+  document.getElementById('materialSection').classList.add('hidden');
+  loadMoneyDonations();
+}
+function showMaterialDonations() {
+  document.getElementById('materialSection').classList.remove('hidden');
+  document.getElementById('moneySection').classList.add('hidden');
+  loadMaterialDonations();
+}
+function showMoneyForm() { document.getElementById('moneyForm').classList.remove('hidden'); }
+function hideMoneyForm() { document.getElementById('moneyForm').classList.add('hidden'); document.getElementById('newMoneyForm').reset(); toggleTransactionId(); }
+function showMaterialForm() { document.getElementById('materialForm').classList.remove('hidden'); }
+function hideMaterialForm() { document.getElementById('materialForm').classList.add('hidden'); document.getElementById('newMaterialForm').reset(); }
+
+function toggleTransactionId() {
+  const cash = document.getElementById('moneyMethod').value === 'Cash';
+  document.getElementById('transactionBox').classList.toggle('hidden',cash);
+  document.getElementById('moneyTransactionId').required = !cash;
+}
+
+async function loadMoneyDonations() {
+  const list = document.getElementById('moneyList');
+  list.textContent = 'Loading...';
+  try {
+    const result = await serverRequest('listMoneyDonations',{search:document.getElementById('moneySearch').value});
+    if (!result.ok) throw new Error(result.error);
+    const rows = getRows(result);
+    if (!rows.length) { list.innerHTML = '<p>No money donations found.</p>'; return; }
+    list.innerHTML = `<table><tr><th>Donor</th><th>Amount</th><th>Date</th><th>Method</th><th>Receipt</th></tr>
+      ${rows.map(m => `<tr><td>${escapeHtml(m.DonorName)}</td><td>${money(m.Amount)}</td><td>${escapeHtml(m.Date)}</td><td>${escapeHtml(m.Method)}</td><td>${escapeHtml(m.ReceiptNo)}</td></tr>`).join('')}</table>`;
+  } catch(err) { list.textContent = err.message; }
+}
+
+document.getElementById('newMoneyForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const data = {
+    name:document.getElementById('moneyDonorName').value.trim(),
+    mobile:document.getElementById('moneyDonorMobile').value.trim(),
+    email:document.getElementById('moneyDonorEmail').value.trim(),
+    address:document.getElementById('moneyDonorAddress').value.trim(),
+    amount:document.getElementById('moneyAmount').value,
+    date:document.getElementById('moneyDate').value,
+    method:document.getElementById('moneyMethod').value,
+    transactionId:document.getElementById('moneyTransactionId').value.trim()
+  };
+  try {
+    const result = await serverRequest('addMoneyDonation',data);
+    if (!result.ok) throw new Error(result.error || 'Could not save donation.');
+    alert('Money donation saved successfully!');
+    hideMoneyForm(); loadMoneyDonations(); loadDashboard();
+  } catch(err) { alert(err.message); }
+});
+
+async function loadMaterialDonations() {
+  const list = document.getElementById('materialList');
+  list.textContent = 'Loading...';
+  try {
+    const result = await serverRequest('listMaterialDonations',{search:document.getElementById('materialSearch').value});
+    if (!result.ok) throw new Error(result.error);
+    const rows = getRows(result);
+    if (!rows.length) { list.innerHTML = '<p>No material donations found.</p>'; return; }
+    list.innerHTML = `<table><tr><th>Donor</th><th>Item</th><th>Category</th><th>Quantity</th><th>Date</th></tr>
+      ${rows.map(m => `<tr><td>${escapeHtml(m.DonorName)}</td><td>${escapeHtml(m.Item)}</td><td>${escapeHtml(m.Category)}</td><td>${escapeHtml(m.Qty)} ${escapeHtml(m.Unit)}</td><td>${escapeHtml(m.Date)}</td></tr>`).join('')}</table>`;
+  } catch(err) { list.textContent = err.message; }
+}
+
+document.getElementById('newMaterialForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const data = {
+    name:document.getElementById('materialDonorName').value.trim(),
+    mobile:document.getElementById('materialDonorMobile').value.trim(),
+    email:document.getElementById('materialDonorEmail').value.trim(),
+    address:document.getElementById('materialDonorAddress').value.trim(),
+    item:document.getElementById('materialItem').value.trim(),
+    category:document.getElementById('materialCategory').value,
+    qty:document.getElementById('materialQty').value,
+    unit:document.getElementById('materialUnit').value.trim(),
+    date:document.getElementById('materialDate').value
+  };
+  try {
+    const result = await serverRequest('addMaterialDonation',data);
+    if (!result.ok) throw new Error(result.error || 'Could not save donation.');
+    alert('Material donation saved successfully! Stock updated.');
+    hideMaterialForm(); loadMaterialDonations(); loadInventory(); loadDashboard();
+  } catch(err) { alert(err.message); }
+});
+
+// INVENTORY
+async function loadInventory() {
+  const list = document.getElementById('inventoryList');
+  const lowList = document.getElementById('lowStockList');
+  list.textContent = 'Loading...'; lowList.textContent = 'Loading...';
+  try {
+    const result = await serverRequest('getInventory',{});
+    if (!result.ok) throw new Error(result.error || 'Could not load inventory.');
+    const payload = getPayload(result);
+    const rows = Array.isArray(payload) ? payload : (Array.isArray(payload.items) ? payload.items : []);
+    const search = document.getElementById('inventorySearch').value.toLowerCase();
+    const filtered = rows.filter(item =>
+      String(item.Item || '').toLowerCase().includes(search) ||
+      String(item.Category || '').toLowerCase().includes(search)
+    );
+    if (!filtered.length) list.innerHTML = '<p>No inventory items found.</p>';
+    else list.innerHTML = `<table><tr><th>Item</th><th>Category</th><th>Received</th><th>Used</th><th>Remaining</th><th>Status</th></tr>
+      ${filtered.map(item => `<tr><td>${escapeHtml(item.Item)}</td><td>${escapeHtml(item.Category)}</td><td>${escapeHtml(item.Received)} ${escapeHtml(item.Unit)}</td><td>${escapeHtml(item.Used)} ${escapeHtml(item.Unit)}</td><td>${escapeHtml(item.Remaining)} ${escapeHtml(item.Unit)}</td><td>${item.Low ? 'Low Stock' : 'Available'}</td></tr>`).join('')}</table>`;
+    const lowItems = rows.filter(item => item.Low);
+    lowList.innerHTML = lowItems.length ? lowItems.map(item => `<p>${escapeHtml(item.Item)} — ${escapeHtml(item.Remaining)} ${escapeHtml(item.Unit)} remaining</p>`).join('') : '<p>No low-stock items.</p>';
+  } catch(err) { list.textContent = err.message; lowList.textContent = ''; }
+}
+
+// DISTRIBUTION
+function showDistributionForm() { document.getElementById('distributionForm').classList.remove('hidden'); }
+function hideDistributionForm() { document.getElementById('distributionForm').classList.add('hidden'); document.getElementById('newDistributionForm').reset(); }
+
+async function loadDistributions() {
+  const list = document.getElementById('distributionList');
+  list.textContent = 'Loading...';
+  try {
+    const result = await serverRequest('listDistributions',{search:document.getElementById('distributionSearch').value});
+    if (!result.ok) throw new Error(result.error || 'Could not load records.');
+    const rows = getRows(result);
+    if (!rows.length) { list.innerHTML = '<p>No distribution records found.</p>'; return; }
+    list.innerHTML = `<table><tr><th>Beneficiary</th><th>Mobile</th><th>Item</th><th>Quantity</th><th>Date</th><th>Purpose</th></tr>
+      ${rows.map(d => `<tr><td>${escapeHtml(d.Beneficiary)}</td><td>${escapeHtml(d.Mobile || '-')}</td><td>${escapeHtml(d.Item)}</td><td>${escapeHtml(d.Qty)} ${escapeHtml(d.Unit)}</td><td>${escapeHtml(d.Date)}</td><td>${escapeHtml(d.Purpose)}</td></tr>`).join('')}</table>`;
+  } catch(err) { list.textContent = err.message; }
+}
+
+document.getElementById('newDistributionForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const data = {
+    beneficiary:document.getElementById('beneficiaryName').value.trim(),
+    mobile:document.getElementById('beneficiaryMobile').value.trim(),
+    item:document.getElementById('distributionItem').value.trim(),
+    qty:document.getElementById('distributionQty').value,
+    unit:document.getElementById('distributionUnit').value.trim(),
+    date:document.getElementById('distributionDate').value,
+    purpose:document.getElementById('distributionPurpose').value.trim()
+  };
+  try {
+    const result = await serverRequest('addDistribution',data);
+    if (!result.ok) throw new Error(result.error || 'Could not save distribution.');
+    alert('Distribution saved successfully! Inventory stock updated.');
+    hideDistributionForm(); loadDistributions(); loadInventory(); loadDashboard();
+  } catch(err) { alert(err.message); }
+});
+
+// EXPENSES
+function showExpenseForm() { document.getElementById('expenseForm').classList.remove('hidden'); }
+function hideExpenseForm() { document.getElementById('expenseForm').classList.add('hidden'); document.getElementById('newExpenseForm').reset(); }
+
+async function loadExpenseSummary() {
+  const box = document.getElementById('expenseSummary');
+  box.textContent = 'Loading summary...';
+  try {
+    const [dr,er] = await Promise.all([serverRequest('listMoneyDonations',{}),serverRequest('listExpenses',{})]);
+    if (!dr.ok || !er.ok) throw new Error('Could not load money summary.');
+    const donations = getRows(dr), expenses = getRows(er);
+    const totalDonations = donations.reduce((s,x) => s + Number(x.Amount || 0),0);
+    const totalExpenses = expenses.reduce((s,x) => s + Number(x.Amount || 0),0);
+    box.innerHTML = `<p>Total Donations: ${money(totalDonations)}</p><p>Total Expenses: ${money(totalExpenses)}</p><h2>Remaining Balance: ${money(totalDonations-totalExpenses)}</h2>`;
+  } catch(err) { box.textContent = err.message; }
+}
+
+async function loadExpenses() {
+  const list = document.getElementById('expenseList');
+  list.textContent = 'Loading...';
+  try {
+    const result = await serverRequest('listExpenses',{search:document.getElementById('expenseSearch').value});
+    if (!result.ok) throw new Error(result.error || 'Could not load expenses.');
+    const rows = getRows(result);
+    if (!rows.length) { list.innerHTML = '<p>No expenses found.</p>'; return; }
+    list.innerHTML = `<table><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr>
+      ${rows.map(x => `<tr><td>${escapeHtml(x.Date)}</td><td>${escapeHtml(x.Category)}</td><td>${escapeHtml(x.Description)}</td><td>${money(x.Amount)}</td></tr>`).join('')}</table>`;
+  } catch(err) { list.textContent = err.message; }
+}
+
+document.getElementById('newExpenseForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const item = document.getElementById('purchaseItem').value.trim();
+  const category = document.getElementById('purchaseCategory').value;
+  const qty = document.getElementById('purchaseQty').value;
+  const unit = document.getElementById('purchaseUnit').value.trim();
+  const purchaseStarted = item || category || qty || unit;
+  if (purchaseStarted && !(item && category && qty && unit)) {
+    alert('Purchase ke liye item, category, quantity aur unit sab bharna zaroori hai.');
+    return;
+  }
+  const data = {
+    amount:document.getElementById('expenseAmount').value,
+    category:document.getElementById('expenseCategory').value.trim(),
+    description:document.getElementById('expenseDescription').value.trim(),
+    date:document.getElementById('expenseDate').value
+  };
+  if (purchaseStarted) data.purchase = {item:item,category:category,qty:qty,unit:unit};
+  try {
+    const result = await serverRequest('addExpense',data);
+    if (!result.ok) throw new Error(result.error || 'Could not save expense.');
+    alert('Expense saved successfully!');
+    hideExpenseForm(); loadExpenses(); loadExpenseSummary(); loadInventory(); loadDashboard();
+  } catch(err) { alert(err.message); }
+});
+
+// REPORTS
+async function loadReport() {
+  const list = document.getElementById('reportList');
+  const summary = document.getElementById('reportSummary');
+  list.textContent = 'Loading report...';
+  try {
+    const result = await serverRequest('getReport',{
+      type:document.getElementById('reportType').value,
+      from:document.getElementById('reportFrom').value,
+      to:document.getElementById('reportTo').value,
+      search:document.getElementById('reportSearch').value
+    });
+    if (!result.ok) throw new Error(result.error || 'Could not generate report.');
+    const data = getPayload(result);
+    if (!data || !Array.isArray(data.rows)) throw new Error('Invalid report response.');
+    currentReportRows = data.rows;
+    summary.innerHTML = '<h3>Report Summary</h3><pre>' + escapeHtml(JSON.stringify(data.totals || {},null,2)) + '</pre>';
+    if (!data.rows.length) { list.innerHTML = '<p>No records found.</p>'; return; }
+    const columns = Object.keys(data.rows[0]);
+    list.innerHTML = '<div style="overflow-x:auto"><table><tr>' + columns.map(c => '<th>'+escapeHtml(c)+'</th>').join('') + '</tr>' +
+      data.rows.map(row => '<tr>' + columns.map(c => '<td>'+escapeHtml(row[c] ?? '')+'</td>').join('') + '</tr>').join('') + '</table></div>';
+  } catch(err) { list.textContent = 'Error: ' + err.message; }
+}
+
+function exportReport() {
+  if (!currentReportRows.length) { alert('No report data available to export.'); return; }
+  const columns = Object.keys(currentReportRows[0]);
+  const csvValue = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
+  const csv = [columns.map(csvValue).join(','),...currentReportRows.map(row => columns.map(c => csvValue(row[c])).join(','))].join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'donation-report.csv'; link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function loadPeriodSummary() {
+  const container = document.getElementById('periodSummaryList');
+  container.textContent = 'Loading summary...';
+  try {
+    const result = await serverRequest('getPeriodSummary',{period:document.getElementById('summaryPeriod').value});
+    if (!result.ok) throw new Error(result.error || 'Could not load summary.');
+    const rows = getRows(result);
+    if (!rows.length) { container.innerHTML = '<p>No summary data available.</p>'; return; }
+    container.innerHTML = '<div style="overflow-x:auto"><table><tr><th>Period</th><th>Donations</th><th>Expenses</th><th>Balance</th></tr>' +
+      rows.map(x => `<tr><td>${escapeHtml(x.period)}</td><td>${money(x.donations)}</td><td>${money(x.expenses)}</td><td>${money(x.balance)}</td></tr>`).join('') +
+      '</table></div>';
+  } catch(err) { container.textContent = 'Error: ' + err.message; }
+}
+</script>
+</body>
+</html>
+
